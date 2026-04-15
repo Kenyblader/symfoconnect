@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h2>{{ user.username }}</h2>
+
+        {% if user.bio %}
+            <p>{{ user.bio }}</p>
+        {% endif %}
+
+        {% if user.avatarUrl %}
+            <img src="{{ user.avatarUrl }}" class="img-thumbnail" width="120">
+        {% endif %}
+
+    </div>
+</div>
+
+<h3>Posts</h3>
+
+{% for post in user.posts %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <p>{{ post.content }}</p>
+            <small class="text-muted">
+                {{ post.createdAt|date('d/m/Y H:i') }}
+            </small>
+        </div>
+    </div>
+{% else %}
+    <p>Aucun post</p>
+{% endfor %}
+
+{% endblock %}

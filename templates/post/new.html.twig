@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1 class="mb-4">Créer un post</h1>
+
+<div class="card">
+    <div class="card-body">
+
+        {{ form_start(form) }}
+
+            <div class="mb-3">
+                {{ form_label(form.content) }}
+                {{ form_widget(form.content, {'attr': {'class': 'form-control'}}) }}
+                {{ form_errors(form.content) }}
+            </div>
+
+            <button class="btn btn-primary">Publier</button>
+
+        {{ form_end(form) }}
+
+    </div>
+</div>
+
+{% endblock %}

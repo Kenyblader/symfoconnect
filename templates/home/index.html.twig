@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1 class="mb-4">Fil d’actualité</h1>
+
+{% for post in posts %}
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <p class="card-text">{{ post.content }}</p>
+
+            <small class="text-muted">
+                Par 
+                <a href="{{ path('app_profile', {username: post.author.username}) }}">
+                    {{ post.author.username }}
+                </a>
+                • {{ post.createdAt|date('d/m/Y H:i') }}
+            </small>
+
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">Aucun post pour le moment</div>
+{% endfor %}
+
+{% endblock %}
