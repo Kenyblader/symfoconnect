@@ -1,35 +1,156 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}{{ user.username }} — SymfoConnect{% endblock %}
+
 {% block body %}
-<div class="card mb-4">
-    <div class="card-body">
+<div class="row justify-content-center">
+    <div class="col-lg-7">
 
-        <h2>{{ user.username }}</h2>
+       <div class="card p-4 mb-4">
 
-        {% if user.bio %}
-            <p>{{ user.bio }}</p>
-        {% endif %}
+            <div class="d-flex justify-content-between align-items-center">
 
-        {% if user.avatarUrl %}
-            <img src="{{ user.avatarUrl }}" class="img-thumbnail" width="120">
+                {# LEFT: avatar + infos #}
+                <div class="d-flex align-items-center">
+
+                    {% if user.avatarUrl %}
+                        <img src="{{ user.avatarUrl }}"
+                            alt="avatar"
+                            class="rounded-circle me-4"
+                            style="width:80px;height:80px;object-fit:cover;">
+                    {% else %}
+                        <div class="avatar-placeholder me-4">
+                            {{ user.username|first|upper }}
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <h4 class="fw-bold mb-1">{{ user.username }}</h4>
+                        <p class="text-muted mb-1">{{ user.email }}</p>
+
+                        {% if user.bio %}
+                            <p class="mb-1">{{ user.bio }}</p>
+                        {% else %}
+                            <p class="text-muted fst-italic mb-1">Aucune bio renseignée.</p>
+                        {% endif %}
+
+                        <small class="text-muted">
+                            Membre depuis le {{ user.createdAt|date('d/m/Y') }}
+                        </small>
+                    </div>
+
+                </div>
+
+                {# RIGHT: bouton follow #}
+                <div>
+
+                    {% if app.user and app.user != user %}
+
+                        {% if user in app.user.following %}
+                            <a href="{{ path('app_unfollow', {username: user.username}) }}"
+                            class="btn btn-danger rounded-pill px-4">
+                                Ne plus suivre
+                            </a>
+                        {% else %}
+                            <a href="{{ path('app_follow', {username: user.username}) }}"
+                            class="btn btn-primary rounded-pill px-4">
+                                Suivre
+                            </a>
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {# BOTTOM: stats #}
+            <hr>
+
+            <div class="d-flex justify-content-around text-center">
+
+                <div>
+                    <h5 class="mb-0">{{ user.followers|length }}</h5>
+                    <small class="text-muted">Abonnés</small>
+                </div>
+
+                <div>
+                    <h5 class="mb-0">{{ user.following|length }}</h5>
+                    <small class="text-muted">Abonnements</small>
+                </div>
+
+            </div>
+
+        </div>
+
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-pen-nib me-2"></i>Posts de {{ user.username }}</h5>
+
+        {% if user.posts is empty %}
+            <div class="card p-4 text-center text-muted">
+                <i class="fa-solid fa-ghost fa-2x mb-2"></i>
+                <p>Cet utilisateur n'a pas encore publié.</p>
+            </div>
+        {% else %}
+            {% for post in user.posts %}
+            <div class="card mb-3 p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    {# CONTENU POST #}
+                    <div class="flex-grow-1">
+                        <p class="mb-2">{{ post.content }}</p>
+
+                        <span class="badge-date">
+                            <i class="fa-regular fa-clock me-1"></i>
+                            {{ post.createdAt|date('d/m/Y à H:i') }}
+                        </span>
+                    </div>
+
+                    {# ACTIONS DROITE (LIKE + DELETE) #}
+                    <div class="text-end ms-3">
+
+                        {# LIKE #}
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+
+                            <a href="{{ path('app_post_like', {id: post.id}) }}"
+                            class="text-decoration-none">
+
+                                <i class="fa-heart fa-lg
+                                    {% if app.user and post in app.user.posts %}
+                                        fa-solid text-danger
+                                    {% else %}
+                                        fa-regular text-dark
+                                    {% endif %}
+                                "></i>
+
+                            </a>
+
+                            <span class="fw-bold
+                                {% if app.user and post in app.user.posts %}
+                                    text-danger
+                                {% endif %}
+                            ">
+                                {{ post.likes|length }}
+                            </span>
+
+                        </div>
+
+                        {# DELETE (uniquement auteur) #}
+                        {% if app.user and post.author == app.user %}
+                            <a href="{{ path('app_post_delete', {id: post.id}) }}"
+                            class="btn btn-sm btn-outline-danger rounded-pill mt-2">
+                                Supprimer
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+            {% endfor %}
         {% endif %}
 
     </div>
 </div>
-
-<h3>Posts</h3>
-
-{% for post in user.posts %}
-    <div class="card mb-2">
-        <div class="card-body">
-            <p>{{ post.content }}</p>
-            <small class="text-muted">
-                {{ post.createdAt|date('d/m/Y H:i') }}
-            </small>
-        </div>
-    </div>
-{% else %}
-    <p>Aucun post</p>
-{% endfor %}
-
 {% endblock %}

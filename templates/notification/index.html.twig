@@ -1,0 +1,6 @@
+{% for n in notifications %}
+    <div class="card mb-2 p-2 {% if not n.isRead %}border-primary{% endif %}">
+        {{ n.content }}
+        <small>{{ n.createdAt|date('d/m H:i') }}</small>
+    </div>
+{% endfor %}

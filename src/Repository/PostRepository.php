@@ -40,4 +40,15 @@ class PostRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    public function findFeedPosts($following)
+    {
+        return $this->createQueryBuilder('feed')
+            ->join('feed.author', 'a')
+            ->where('a IN (:abonnements)')
+            ->setParameter('abonnements', $following)
+            ->orderBy('feed.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }

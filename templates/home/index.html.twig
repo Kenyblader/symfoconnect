@@ -1,26 +1,77 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Accueil — SymfoConnect{% endblock %}
+
 {% block body %}
-<h1 class="mb-4">Fil d’actualité</h1>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
 
-{% for post in posts %}
-    <div class="card mb-3">
-        <div class="card-body">
-
-            <p class="card-text">{{ post.content }}</p>
-
-            <small class="text-muted">
-                Par 
-                <a href="{{ path('app_profile', {username: post.author.username}) }}">
-                    {{ post.author.username }}
+        {% if app.user%}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0"><i class="fa-solid fa-fire me-2 text-warning"></i>Derniers posts</h4>
+                <a href="{{ path('app_post_new') }}" class="btn btn-sm btn-primary rounded-pill px-4">
+                    <i class="fa-solid fa-plus me-1"></i>Publier
                 </a>
-                • {{ post.createdAt|date('d/m/Y H:i') }}
-            </small>
+            </div>
+        {% endif %}
 
-        </div>
+        {% if posts is empty  %}
+            <div class="card p-5 text-center text-muted">
+                <i class="fa-solid fa-inbox fa-3x mb-3"></i>
+                <p>Aucun post pour le moment. Soyez le premier à publier !</p>
+                <a href="{{ path('app_post_new') }}" class="btn btn-primary rounded-pill px-4 mx-auto" style="width:fit-content">
+                    Créer un post
+                </a>
+            </div>
+        {% else %}
+            {% for post in posts %}
+            <div class="card mb-3 p-4">
+                <div class="d-flex align-items-center mb-3">
+                    {% if post.author.avatarUrl %}
+                        <img src="{{ post.author.avatarUrl }}" alt="avatar de {{ post.author.username }}"
+                            class="rounded-circle me-3"
+                            style="width:40px;height:40px;object-fit:cover;">
+                    {% else %}
+                        <div class="avatar-placeholder-sm me-3">
+                            {{ post.author.username|first|upper }}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <a href="{{ path('app_profile', {username: post.author.username}) }}" class="fw-bold text-decoration-none text-dark">
+                            {{ post.author.username }}
+                        </a>
+                        <div class="text-muted small">{{ post.createdAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                    
+                </div>
+                <p class="mb-0">{{ post.content }}</p>
+                <div class="d-flex justify-content-end align-items-center mt-2">
+
+                    {% set isLiked = app.user and app.user in post.likes %}
+
+                    <div class="d-flex align-items-center gap-1"
+                        style="cursor:pointer; color: {{ isLiked ? 'red' : '#6c757d' }};">
+
+                        <a href="{{ isLiked
+                            ? path('app_post_unlike', {id: post.id})
+                            : path('app_post_like', {id: post.id}) }}"
+                        style="text-decoration:none; color: inherit;">
+
+                            <i class="fa-solid fa-heart"></i>
+
+                        </a>
+
+                        <span class="fw-semibold">
+                            {{ post.likes|length }}
+                        </span>
+
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+
     </div>
-{% else %}
-    <div class="alert alert-info">Aucun post pour le moment</div>
-{% endfor %}
-
+</div>
 {% endblock %}
