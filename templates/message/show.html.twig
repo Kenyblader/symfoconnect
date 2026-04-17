@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% block title %}Conversation avec {{ recipient.username }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center mb-4">
+            <a href="{{ path('app_messages') }}" class="btn btn-outline-secondary rounded-pill me-3">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            {% if recipient.avatarUrl %}
+                <img src="{{ recipient.avatarUrl }}" class="rounded-circle me-2" style="width:35px;height:35px;">
+            {% else %}
+                <div class="avatar-placeholder-sm me-2">
+                    {{ recipient.username|first|upper }}
+                </div>
+            {% endif %}
+            <a href="{{ path('app_profile', {username: recipient.username}) }}"
+               class="nav-link fw-bold" style="font-size: 1.25rem; color: black;">
+                {{ recipient.username }}
+            </a>
+        </div>
+
+        <div class="d-flex flex-column gap-2 mb-4">
+            {% for message in messages %}
+                {% set isMine = message.sender == app.user %}
+
+                    <div class="d-flex mb-2 {{ isMine ? 'justify-content-end' : 'justify-content-start' }}">
+                        <div class="p-2 px-3 rounded-4"
+                            style="
+                                max-width: 70%;
+                                background: {{ isMine ? '#667eea' : '#f1f0f0' }};
+                                color: {{ isMine ? 'white' : 'black' }};
+                            ">
+                            
+                            <div>{{ message.content }}</div>
+
+                            <div class="d-flex justify-content-end align-items-center gap-1 mt-1">
+                                <small class="opacity-75" style="font-size: 0.7rem;">
+                                    {{ message.createdAt|date('H:i') }}
+                                </small>
+
+                                {% if isMine %}
+                                    {% if message.isRead %}
+                                        <i class="fa-solid fa-check-double text-info" style="font-size: 0.7rem;"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-check" style="font-size: 0.7rem;"></i>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+            {% endfor %}
+        </div>
+
+        <div class="card p-3">
+            {{ form_start(form) }}
+                {{ form_widget(form.content) }}
+                <button type="submit" class="btn btn-primary rounded-pill mt-2 px-4">
+                    <i class="fa-solid fa-paper-plane me-1"></i>Envoyer
+                </button>
+            {{ form_end(form) }}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

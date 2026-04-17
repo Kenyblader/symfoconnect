@@ -11,22 +11,27 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Cache\CacheInterface;
 
 final class PostController extends AbstractController
 {
     #[Route('/post/nouveau', name: 'app_post_new')]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
-    public function new(Request $request, EntityManagerInterface $em): Response
+    public function new(Request $request, EntityManagerInterface $em, CacheInterface $cache): Response
     {
         $post = new Post();
         $form = $this->createForm(PostType::class, $post);
         $form->handleRequest($request);
 
+        /** @var \App\Entity\User $user */
+        $user = $this->getUser();
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $post->setAuthor($this->getUser());
+            $post->setAuthor($user);
             $post->setCreatedAt(new \DateTimeImmutable());
             $em->persist($post);
             $em->flush();
+            $cache->delete('feed_user_' . $user->getId());
             return $this->redirectToRoute('app_home');
         }
 

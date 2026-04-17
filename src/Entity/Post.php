@@ -2,12 +2,31 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post as MetadataPost;
 use App\Repository\PostRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+#[ApiResource(
+    operations: [
+        new Get(),
+        new GetCollection(),
+        new MetadataPost(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
+    ]
+)]
+#[ApiFilter(
+    SearchFilter::class, properties: [
+        'content' => 'partial',
+        'author.username' => 'partial',
+    ]
+)]
 #[ORM\Entity(repositoryClass: PostRepository::class)]
 class Post
 {

@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes messages{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h4 class="fw-bold mb-4"><i class="fa-solid fa-envelope me-2"></i>Mes conversations</h4>
+
+        {% if conversations is empty %}
+            <div class="card p-5 text-center text-muted">
+                <i class="fa-solid fa-inbox fa-3x mb-3"></i>
+                <p>Aucune conversation pour le moment.</p>
+            </div>
+        {% else %}
+            {% set seen = [] %}
+            {% for message in conversations %}
+                {% set other = message.sender == app.user ? message.recipient : message.sender %}
+                {% if other.username not in seen %}
+                    {% set seen = seen|merge([other.username]) %}
+                    <a href="{{ path('app_message_conversation', {userId: other.id}) }}" class="text-decoration-none">
+                        <div class="card mb-3 p-3 d-flex flex-row align-items-center">
+                            <div class="avatar-placeholder-sm me-3">{{ other.username|first|upper }}</div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">{{ other.username }}</div>
+                                <div class="text-muted small">{{ message.content|slice(0, 60) }}...</div>
+                            </div>
+                            {% if not message.isRead and message.recipient == app.user %}
+                                <span class="badge bg-primary rounded-pill">Nouveau</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
