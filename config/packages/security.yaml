@@ -19,13 +19,26 @@ security:
 
         api:
             pattern: ^/api
-            stateless: false
-            provider: app_user_provider
-            custom_authenticator: App\Security\AppCustomAuthenticator    
+            stateless: true
+            jwt: ~ # Use the default configuration for JWT authentication
+            json_login:
+                check_path: /api/auth
+                username_path: email
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
         main:
             lazy: true
             provider: app_user_provider
-            custom_authenticator: App\Security\AppCustomAuthenticator
+            # custom_authenticator: App\Security\AppCustomAuthenticator
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                username_parameter: email
+                password_parameter: password
+                enable_csrf: true
+
             logout:
                 path: app_logout
                 target: app_login
@@ -49,7 +62,6 @@ security:
         - { path: ^/feed, roles: ROLE_USER }
         - { path: ^/profile, roles: ROLE_USER }
         - { path: ^/post, roles: ROLE_USER }
-
 when@test:
     security:
         password_hashers:
