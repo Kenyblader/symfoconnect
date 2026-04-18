@@ -20,8 +20,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new Get(),
         new GetCollection(),
-        new ApiPost(security: "is_granted('IS_AUTHENTICATED_FULLY')",
-            processor: PostProcessor::class),
+        new ApiPost(security: "is_granted('IS_AUTHENTICATED_FULLY')")
     ],
     normalizationContext: ['groups' => ['post:read']],
     denormalizationContext: ['groups' => ['post:write']]
@@ -45,11 +44,11 @@ class Post
     #[ORM\Column(type: Types::TEXT)]
     private ?string $content = null;
 
-    #[Groups(['post:read', 'post:write'])]
+    #[Groups(['post:read'])]
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[Groups(['post:read', 'post:write'])]
+    #[Groups(['post:read'])]
     #[ORM\ManyToOne(inversedBy: 'posts')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $author = null;

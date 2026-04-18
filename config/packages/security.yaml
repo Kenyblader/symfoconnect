@@ -62,6 +62,14 @@ security:
         - { path: ^/feed, roles: ROLE_USER }
         - { path: ^/profile, roles: ROLE_USER }
         - { path: ^/post, roles: ROLE_USER }
+        - { path: ^/api/auth, roles: PUBLIC_ACCESS }
+        - { path: ^/api/docs, roles: PUBLIC_ACCESS }
+        - { path: ^/api$, roles: PUBLIC_ACCESS }
+        # GET uniquement en public
+        - { path: ^/api/posts, roles: PUBLIC_ACCESS, methods: [GET] }
+        
+        # POST protégé
+        - { path: ^/api/posts, roles: IS_AUTHENTICATED_FULLY, methods: [POST] }
 when@test:
     security:
         password_hashers:
